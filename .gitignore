@@ -1,0 +1,23 @@
+# --- Secrets & Environment (NEVER commit real API keys) ---
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- OS / Editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Local benchmark logs (remove this line if you intentionally want to publish results) ---
+results/*.csv

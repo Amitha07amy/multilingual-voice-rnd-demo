@@ -1,0 +1,8 @@
+case_id,context,user_utterance,expected_label
+1,Bot is explaining a process,yeah,BACKCHANNEL
+2,Bot is explaining a process,hmm,BACKCHANNEL
+3,Bot asks a yes/no question,yes,CONFIRMATION
+4,Bot is speaking,wait,INTERRUPTION
+5,Bot gives an answer,no that is wrong,CORRECTION
+6,Bot finishes an explanation,explain that again,NEW_REQUEST
+7,Bot gives an instruction,okay,ACKNOWLEDGEMENT

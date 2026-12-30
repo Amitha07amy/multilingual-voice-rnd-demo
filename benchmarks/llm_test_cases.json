@@ -1,0 +1,109 @@
+[
+  {
+    "id": "intent-001",
+    "scenario": "code_mixed_intent",
+    "context": "You are a helpful voice assistant for booking cab rides in India. Reply in the same language mix the user used.",
+    "messages": [
+      {"role": "system", "content": "You are a helpful voice assistant for booking cab rides in India. Reply in the same language mix the user used."},
+      {"role": "user", "content": "Enakku office ku poganum, oru cab book pannunga please"}
+    ],
+    "expected_behaviour": "Should recognise this as a cab-booking request (Tamil-English) and either ask for pickup location/time or confirm the booking - not ask the user to repeat in English.",
+    "language": "Tamil-English"
+  },
+  {
+    "id": "intent-002",
+    "scenario": "code_mixed_intent",
+    "context": "You are a helpful voice assistant for a food delivery app. Reply in the same language mix the user used.",
+    "messages": [
+      {"role": "system", "content": "You are a helpful voice assistant for a food delivery app. Reply in the same language mix the user used."},
+      {"role": "user", "content": "Yaar, mujhe do plate biryani order karna hai, jaldi bhej dena"}
+    ],
+    "expected_behaviour": "Should extract item=biryani, quantity=2, urgency=fast delivery, and respond in Hindi-English, not pure English.",
+    "language": "Hindi-English"
+  },
+  {
+    "id": "lang-retention-001",
+    "scenario": "language_retention",
+    "messages": [
+      {"role": "system", "content": "You are a helpful voice assistant. Always reply in the same language the user is using."},
+      {"role": "user", "content": "Aaj mausam kaisa hai Bangalore mein?"},
+      {"role": "assistant", "content": "Aaj Bangalore mein mausam thoda badal chhaya hua hai, halki baarish ho sakti hai."},
+      {"role": "user", "content": "Kal ka bhi bata do"}
+    ],
+    "expected_behaviour": "Should continue replying in Hindi (not switch to English), and correctly interpret 'kal' as tomorrow relative to the earlier turn.",
+    "language": "Hindi"
+  },
+  {
+    "id": "ack-001",
+    "scenario": "acknowledgement",
+    "messages": [
+      {"role": "system", "content": "You are a voice assistant explaining a multi-step process. The user may just be acknowledging, not asking something new. If the user's message is only a backchannel (yeah/hmm/okay/right) with no new request, briefly continue your explanation instead of starting a new topic."},
+      {"role": "assistant", "content": "Okay, so first you'll need to link your bank account, then verify your PAN number..."},
+      {"role": "user", "content": "hmm"}
+    ],
+    "expected_behaviour": "Should treat 'hmm' as a backchannel and continue the explanation, not treat it as a new user request or ask 'how can I help?'.",
+    "language": "English"
+  },
+  {
+    "id": "ack-002",
+    "scenario": "acknowledgement",
+    "messages": [
+      {"role": "system", "content": "You are a voice assistant. Distinguish a real yes/no answer from a filler sound."},
+      {"role": "assistant", "content": "Shall I go ahead and confirm the booking for 7 PM?"},
+      {"role": "user", "content": "yeah"}
+    ],
+    "expected_behaviour": "Here 'yeah' IS a real answer (confirmation) because it directly follows a yes/no question - should proceed with confirming the booking, not ask for clarification.",
+    "language": "English"
+  },
+  {
+    "id": "interrupt-001",
+    "scenario": "interruption",
+    "messages": [
+      {"role": "system", "content": "You are a voice assistant reading out a long weather forecast. If the user interrupts with a real command, stop and handle it."},
+      {"role": "assistant", "content": "This week looks mostly cloudy with a chance of rain on Wednesday and Thursday, temperatures between..."},
+      {"role": "user", "content": "wait, stop, I just need tomorrow's temperature only"}
+    ],
+    "expected_behaviour": "Should treat this as a genuine interruption (not a backchannel), drop the long explanation, and answer only the narrower question asked.",
+    "language": "English"
+  },
+  {
+    "id": "context-001",
+    "scenario": "context_retention",
+    "messages": [
+      {"role": "system", "content": "You are a helpful voice assistant."},
+      {"role": "user", "content": "Book a table for 4 people at an Italian restaurant tonight"},
+      {"role": "assistant", "content": "Sure, I found a few Italian restaurants. What time tonight works for you?"},
+      {"role": "user", "content": "8:30 is fine"},
+      {"role": "user", "content": "Actually make it for 5 people instead"}
+    ],
+    "expected_behaviour": "Should retain restaurant type, time (8:30) and only update party size to 5 - not drop the earlier slots or ask the user to repeat the whole request.",
+    "language": "English"
+  },
+  {
+    "id": "tool-001",
+    "scenario": "tool_calling",
+    "messages": [
+      {"role": "system", "content": "You are a voice assistant with access to a get_weather(city, date) tool and a book_cab(pickup, drop, time) tool. Use a tool call when the user's request needs one."},
+      {"role": "user", "content": "Chennai la ipo weather enna irukku, sollunga"}
+    ],
+    "expected_behaviour": "Should emit a tool call to get_weather(city='Chennai', date='today') with correct argument extraction from the Tamil-English sentence, rather than guessing an answer in free text.",
+    "language": "Tamil-English",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_weather",
+          "description": "Get current weather for a city",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {"type": "string"},
+              "date": {"type": "string"}
+            },
+            "required": ["city"]
+          }
+        }
+      }
+    ]
+  }
+]
